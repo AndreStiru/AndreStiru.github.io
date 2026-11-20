@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testcase iframe – Je gewicht op andere planeten</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #1a1a1a;
+    padding: 16px;
+  }
+  h2 { font-size: 20px; margin: 0 0 4px; }
+  p.sub { margin: 0 0 16px; color: #555; font-size: 14px; }
+  .input {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 16px; font-size: 15px;
+  }
+  input[type=range] { flex: 1; min-width: 160px; accent-color: #d6452f; }
+  .kg { font-weight: 700; min-width: 60px; }
+  .row {
+    display: grid; grid-template-columns: 80px 1fr 70px;
+    align-items: center; gap: 10px; margin: 6px 0; font-size: 14px;
+  }
+  .bar-wrap { background: #f0f0f0; border-radius: 4px; height: 18px; overflow: hidden; }
+  .bar { height: 100%; background: #d6452f; border-radius: 4px; transition: width .3s; }
+  .row.earth .bar { background: #2f6fd6; }
+  .val { text-align: right; font-variant-numeric: tabular-nums; }
+  .src { margin-top: 14px; font-size: 12px; color: #777; }
+</style>
+</head>
+<body>
+  <h2>Hoeveel weeg jij op andere planeten?</h2>
+  <p class="sub">Schuif om je gewicht op aarde in te stellen.</p>
+
+  <div class="input">
+    <label for="w">Gewicht op aarde:</label>
+    <input id="w" type="range" min="10" max="150" value="70">
+    <span class="kg" id="wv">70 kg</span>
+  </div>
+
+  <div id="rows"></div>
+
+  <div class="src">Bron: NASA (zwaartekracht aan het oppervlak, aarde = 1)</div>
+
+<script>
+  // Zwaartekracht aan het oppervlak, relatief t.o.v. de aarde (NASA Planetary Fact Sheet)
+  var bodies = [
+    ["Maan",     0.166],
+    ["Mercurius",0.378],
+    ["Venus",    0.907],
+    ["Aarde",    1.000],
+    ["Mars",     0.377],
+    ["Jupiter",  2.528],
+    ["Saturnus", 1.065],
+    ["Uranus",   0.886],
+    ["Neptunus", 1.137]
+  ];
+  var max = 2.528;
+  var rows = document.getElementById("rows");
+  bodies.forEach(function (b) {
+    var r = document.createElement("div");
+    r.className = "row" + (b[0] === "Aarde" ? " earth" : "");
+    r.innerHTML = '<span>' + b[0] + '</span><div class="bar-wrap"><div class="bar"></div></div><span class="val"></span>';
+    rows.appendChild(r);
+    b.push(r);
+  });
+  function update() {
+    var w = +document.getElementById("w").value;
+    document.getElementById("wv").textContent = w + " kg";
+    bodies.forEach(function (b) {
+      b[2].querySelector(".bar").style.width = (b[1] / max * 100) + "%";
+      b[2].querySelector(".val").textContent = Math.round(w * b[1]) + " kg";
+    });
+  }
+  document.getElementById("w").addEventListener("input", update);
+  update();
+</script>
+</body>
+</html>
