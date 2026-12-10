@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boven jouw hoofd knipperen miljoenen sterren · tekst met losse grafieken</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#FFF8F3;--ink:#2B2321;--brown:#4E4543;--muted:#6F6663;--lav:#A996F2;--deep:#6E56CF;--pale:#ECE9FC}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:18px/1.7 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:700px;margin:0 auto;padding:28px 20px 80px}
+.note{background:var(--pale);border-radius:16px;padding:16px 20px;font-size:.92rem;line-height:1.55;color:var(--brown);margin:0 0 36px}
+.note p{margin:0 0 10px}
+.note .code{margin:12px 0 4px}
+.tag{display:block;font:600 .74rem/1 Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--deep);margin:22px 0 8px}
+h1{font:600 clamp(2rem,6vw,3rem)/1.05 Oswald,sans-serif;margin:0;text-wrap:balance}
+.intro{font-weight:700;font-size:1.08rem;line-height:1.6;margin:0}
+hr{border:0;border-top:1px solid #e3d9d3;margin:30px 0 26px}
+p{margin:0 0 1.2em}
+h2{font:600 1.7rem/1.15 Oswald,sans-serif;margin:1.6em 0 .5em}
+h3{font-size:1rem;margin:1em 0 .2em}
+a{color:var(--deep);text-underline-offset:3px}
+ul{padding-left:1.2em} li{margin:0 0 .6em}
+.g{margin:30px -8px 34px;padding:14px 8px;border:2px dashed var(--lav);border-radius:18px}
+.lab{font:600 .8rem/1.2 Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--deep);margin:0 4px 10px}
+.g iframe{display:block;width:100%;border:0;background:transparent}
+.code{background:#fff;border:1px solid #e3d9d3;border-radius:12px;margin:12px 4px 0;overflow:hidden}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;font-size:.8rem;font-weight:700;color:var(--brown);border-bottom:1px solid #eee5df}
+.cp{font:600 .8rem/1 Figtree,sans-serif;background:var(--deep);color:#fff;border:0;border-radius:999px;padding:8px 14px;min-height:34px;cursor:pointer}
+pre{margin:0;padding:10px 12px;font:.74rem/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;color:#3b3330}
+.kader{background:var(--pale);border-radius:16px;padding:6px 20px 8px;margin-top:40px}
+.kader h2{font-size:1.3rem;margin:.8em 0 .3em} .kader p{font-size:.9rem;line-height:1.6;color:var(--brown)}
+</style>
+</head>
+<body>
+<main>
+<div class="note">
+<p><b>Werkversie voor de cms.</b> Dit is het Gaia-stuk als gewone tekst, met de drie grafieken los. Op de plaats van elke grafiek staat een kader met een voorbeeld en de iframe-code om in de cms te plakken. Het volledige scrollverhaal in één iframe staat op <a href="https://andrestiru.github.io/eos-boven-jouw-hoofd/">andrestiru.github.io/eos-boven-jouw-hoofd/</a>.</p>
+<p>Elke grafiek geeft zelf haar hoogte door. Laat jullie cms een klein script toe, dan past de hoogte van elke iframe zich hiermee vanzelf aan, op computer en smartphone. Eén keer per pagina volstaat. Zonder script geldt de vaste hoogte uit de iframe-code.</p>
+<div class="code"><div class="ch"><span>Script voor automatische hoogte (optioneel)</span><button type="button" class="cp">Kopieer</button></div><pre>&lt;script&gt;window.addEventListener(&#x27;message&#x27;,function(e){if(e.origin!==&#x27;https://andrestiru.github.io&#x27;||!e.data||!e.data.gaiaHeight)return;document.querySelectorAll(&#x27;iframe&#x27;).forEach(function(f){if(f.contentWindow===e.source)f.style.height=e.data.gaiaHeight+&#x27;px&#x27;;});});&lt;/script&gt;</pre></div>
+</div>
+<span class="tag">Titel</span>
+<h1>Boven jouw hoofd knipperen miljoenen sterren</h1>
+<span class="tag">Inleiding</span>
+<p class="intro">Vijfenhalf jaar lang mat de Europese ruimtetelescoop Gaia hoe fel de sterren schijnen. De nieuwe gegevens tonen dat honderden miljoenen ervan van helderheid veranderen. Ook recht boven jouw hoofd.</p>
+<hr>
+<p>Kijk op een heldere avond naar boven, en de sterren lijken er al eeuwen hetzelfde bij te staan. Dat is een illusie. ‘De sterrenhemel lijkt onveranderlijk, maar schijn bedriegt’, zegt sterrenkundige Katrien Kolenberg (UAntwerpen, VUB en KU Leuven). ‘Wie nauwkeurig genoeg meet, ziet dat heel wat sterren in helderheid variëren.’</p>
+<p>Niemand heeft dat ooit zo grondig gemeten als Gaia. De Europese ruimtetelescoop bracht vanaf 2014 de hele hemel in kaart. Daarbij keek hij niet één keer naar elke ster, maar keer op keer: gemiddeld zo’n zestig keer in vijfenhalf jaar.</p>
+<p>Op 2 december gaf het Europese ruimtevaartagentschap ESA al die metingen vrij, voor 2,8 miljard hemelobjecten. Het Gaia-team beschouwt er 281 miljoen van als veranderlijk: hun licht wordt sterker en zwakker. Een handvol daarvan zie je gewoon met het blote oog. Zo ziet de hemel er vanavond uit boven Vlaanderen.</p>
+<figure class="g"><div class="lab">Kaart 1 van 3 · Wat je vanavond ziet: de sterrenhemel boven Vlaanderen</div><iframe src="kaart-vanavond.html" width="100%" height="1120" loading="lazy" title="Wat je vanavond ziet: de sterrenhemel boven Vlaanderen"></iframe><div class="code"><div class="ch"><span>Iframe-code voor de cms</span><button type="button" class="cp">Kopieer</button></div><pre>&lt;iframe src=&quot;https://andrestiru.github.io/eos-boven-jouw-hoofd/kaart-vanavond.html&quot; width=&quot;100%&quot; height=&quot;1120&quot; style=&quot;border:0; max-width:700px; display:block; margin:0 auto;&quot; loading=&quot;lazy&quot; title=&quot;Wat je vanavond ziet: de sterrenhemel boven Vlaanderen&quot;&gt;&lt;/iframe&gt;</pre></div></figure>
+<p>De bekendste knipperster aan onze hemel is Algol, in het sterrenbeeld Perseus. In de herfst en de winter staat ze ’s avonds hoog. ‘Algol is een meervoudig stersysteem waarin een zwakkere ster om de 2,9 dagen gedeeltelijk voor een helderdere schuift, gezien vanaf de aarde’, legt Kolenberg uit. ‘Het licht dat we ontvangen, zakt dan in enkele uren tot ongeveer een derde van de normale waarde, om daarna weer toe te nemen.’</p>
+<p>Je kan dat zelf zien. Volgens Kolenberg is Algol op 25 december rond 22.30 uur en op 28 december rond 19.20 uur op haar zwakst. ‘Begin enkele uren vroeger te kijken en vergelijk haar geregeld met de ster Almach in Andromeda, die normaal ongeveer even helder is.’ Met de knoppen op de kaart hierboven zie je hoe dat eruitziet.</p>
+<p>Opvallend: in Gaia’s lijsten van veranderlijke sterren staat Algol niet. Ook Betelgeuze, de rode schouder van Orion, ontbreekt. Ze zijn waarschijnlijk te fel voor de gevoelige camera’s van de telescoop. Delta Cephei, de ster waaraan een hele familie knippersterren haar naam dankt, staat er wel in. Gaia mat precies het ritme dat sterrenkundigen al lang kenden: één keer om de 5,37 dagen.</p>
+<h2>Waarom sterren knipperen</h2>
+<p>Waarom veranderen zoveel sterren van helderheid? ‘Sommige pulseren: ze zetten uit en krimpen weer, waarbij ook hun temperatuur verandert’, zegt Kolenberg. ‘Andere hebben grote donkere vlekken, die door de rotatie van de ster afwisselend in en uit beeld komen.’ Ook onze zon heeft vlekken, maar die zijn zo klein dat haar helderheid er nauwelijks door verandert. Nog andere sterren kennen plotse uitbarstingen. En soms verandert de ster zelf nauwelijks, maar schuift er een begeleider voor haar langs, zoals bij Algol.</p>
+<figure class="g"><div class="lab">Grafiek 2 van 3 · Vier families van veranderlijke sterren</div><iframe src="vier-families.html" width="100%" height="520" loading="lazy" title="Vier families van veranderlijke sterren"></iframe><div class="code"><div class="ch"><span>Iframe-code voor de cms</span><button type="button" class="cp">Kopieer</button></div><pre>&lt;iframe src=&quot;https://andrestiru.github.io/eos-boven-jouw-hoofd/vier-families.html&quot; width=&quot;100%&quot; height=&quot;520&quot; style=&quot;border:0; max-width:700px; display:block; margin:0 auto;&quot; loading=&quot;lazy&quot; title=&quot;Vier families van veranderlijke sterren&quot;&gt;&lt;/iframe&gt;</pre></div></figure>
+<p>Maar de overgrote meerderheid zie je nooit: ze zijn veel te zwak voor het blote oog. Zet daarom even de bril van Gaia op.</p>
+<figure class="g"><div class="lab">Kaart 3 van 3 · Zet de Gaia-bril op: veranderlijke sterren boven Vlaanderen</div><iframe src="kaart-gaia-bril.html" width="100%" height="1120" loading="lazy" title="Zet de Gaia-bril op: veranderlijke sterren boven Vlaanderen"></iframe><div class="code"><div class="ch"><span>Iframe-code voor de cms</span><button type="button" class="cp">Kopieer</button></div><pre>&lt;iframe src=&quot;https://andrestiru.github.io/eos-boven-jouw-hoofd/kaart-gaia-bril.html&quot; width=&quot;100%&quot; height=&quot;1120&quot; style=&quot;border:0; max-width:700px; display:block; margin:0 auto;&quot; loading=&quot;lazy&quot; title=&quot;Zet de Gaia-bril op: veranderlijke sterren boven Vlaanderen&quot;&gt;&lt;/iframe&gt;</pre></div></figure>
+<h2>Geordend door een computer</h2>
+<p>Zoveel sterren bekijk je niet één voor één. Daarom liet het Gaia-team er een neuraal netwerk op los: een computerprogramma dat zelf patronen leert herkennen. Het ordende 101,8 miljoen veranderlijke bronnen, zonder dat iemand het vertelde waarnaar het moest zoeken. ‘Een klassieke classificatie kan alleen de categorieën toekennen die ze aangeleerd kreeg. Hier komen de groepen uit de data zelf’, zegt Pablo Huijse (KU Leuven), een van de onderzoekers achter dat netwerk.</p>
+<p>Het netwerk vat volgens Huijse alles wat Gaia over een bron mat samen in een korte reeks getallen: hoe haar helderheid verandert, maar ook hoe haar licht over de kleuren is verdeeld. ‘Bronnen met gelijkaardige gegevens krijgen gelijkaardige samenvattingen en komen dicht bij elkaar terecht. Zo ontstaan groepen’, zegt hij. ‘Wat elke groep is, vertelt het netwerk ons niet. Dat blijft het werk van sterrenkundigen.’</p>
+<p>Veel groepen bleken bekende soorten veranderlijke sterren. Maar het netwerk zag meer. Neem de gamma Doradus-sterren: sterren die iets zwaarder zijn dan de zon en traag trillen, in een ritme van ongeveer een dag. Gaia’s klassieke indeling gooide ze grotendeels op één hoop met sterren die door vlekken van helderheid veranderen. ‘Op onze kaart vormen ze een eigen groep, en konden we tienduizenden kandidaten aanwijzen’, zegt Huijse. Er zijn ook groepen die met geen enkele bekende catalogus overeenkomen. Wat dat zijn, moet nog blijken.</p>
+<p>Elke plek op die kaart heeft wel een onzekerheid. ‘Een ster midden in een dichte groep staat er met vertrouwen, een ster tussen groepen veel minder’, zegt Huijse. Bovendien komt een deel van de schijnbare veranderlijkheid door de manier waarop Gaia de hemel scant. Zulke bronnen markeert het team. Een plek in een groep maakt een ster dus een goede kandidaat, geen zekerheid.</p>
+<h2>Meetlatten en fossielen</h2>
+<p>Waarom willen sterrenkundigen dat allemaal weten? Sommige veranderlijke sterren zijn kosmische meetlatten. Bij cepheïden en RR Lyrae-sterren verraadt het ritme waarin ze kloppen hoeveel licht ze werkelijk uitstralen. ‘Door dat te vergelijken met hoe helder we ze zien, en rekening te houden met interstellair stof, bepalen we hun afstand’, zegt Kolenberg.</p>
+<p>Ze vertellen ook iets over leeftijd. Cepheïden zijn relatief jonge sterren, RR Lyrae-sterren zijn doorgaans meer dan tien miljard jaar oud. Kolenberg noemt die laatste ‘als het ware fossielen: uit hun posities, bewegingen en samenstelling kunnen we een stuk van de ontstaansgeschiedenis van de Melkweg reconstrueren.’</p>
+<p>‘Bovendien verklappen de trillingen van sterren hoe ze er vanbinnen uitzien, welke massa ze hebben en in welke levensfase ze zitten’, zegt Kolenberg. Sterrenkundigen noemen dat asteroseismologie: het lijkt op de manier waarop seismologen met aardbevingsgolven het binnenste van de aarde bestuderen.</p>
+<h2>Zelf gaan zoeken</h2>
+<p>Nieuw is vooral dat iedereen nu de losse metingen krijgt. In de vorige Gaia-dataset waren die er voor bijna twaalf miljoen bronnen, nu voor alle 2,8 miljard. ‘We kunnen dus ook zelf gaan zoeken bij sterren die nog niet als veranderlijk bekendstaan, naar subtiele veranderingen, zeldzame fenomenen en misschien zelfs nieuwe vormen van veranderlijkheid’, zegt Kolenberg.</p>
+<p>Zelf bestudeert ze onder meer RR Lyrae-sterren waarvan de pulsatie zelf langzaam sterker en zwakker wordt. Dat Blazhko-effect is al meer dan een eeuw bekend, maar nog altijd niet volledig verklaard. Met Gaia kan ze ernaar speuren in enorme aantallen sterren. ‘Wel kijkt Gaia niet onafgebroken: een ster werd doorgaans enkele tientallen keren gemeten, op onregelmatige tijdstippen, en daar moeten we in onze analyses rekening mee houden.’</p>
+<p>De gegevens zijn voor iedereen vrij te gebruiken. Huijse hoopt dat sterrenkundigen vooral de ongewone groepen en de eenzame bronnen gaan uitpluizen, want daar kunnen nieuwe soorten objecten schuilen.</p>
+<h2>Meer zien en horen</h2><ul><li>Video: <a href="https://www.youtube.com/watch?v=2bx0wAY_dbA">Het neurale netwerk achter de kaart</a>. Het Gaia-team legt uit hoe de computer honderd miljoen veranderlijke bronnen ordende.</li><li>Geluid: <a href="https://www.youtube.com/watch?v=ugsbpp9quBs">Luister naar Gaia’s knippersterren</a>. Een van de klankvertalingen die het Gaia-team maakte van veranderlijke sterren.</li><li>Verhalen: <a href="https://www.cosmos.esa.int/web/gaia/dr4-variable-stars">Veranderlijke sterren in Gaia DR4</a>. De officiële verhalen van ESA, met video’s, beelden en nog meer geluiden.</li><li>Zelf doen: <a href="https://gaia-motions.sedn.ai/">Speel met de Gaia-sterren</a>. Een app van het Gaia-verwerkingscentrum in Genève: zet veranderlijke sterren zelf aan de hemel en vergelijk hun kleur en helderheid.</li><li>Geluid: <a href="https://www.astrosounds.be/en/">Astrosounds</a>. Katrien Kolenberg zet het trillen van sterren om in geluid. Leer sterren herkennen op het gehoor.</li></ul>
+<aside class="kader"><h2>Zo maakten we de kaarten</h2><h3>De hemel</h3><p>De ruim 1.600 helderste sterren en de lijnen van de sterrenbeelden komen uit de open sterrenkaart d3-celestial (Olaf Frohn). De stand van de hemel is berekend voor Lier. Algols helderheid op de kaart is schematisch, op basis van de tijden die Katrien Kolenberg gaf en een periode van 2,867 dagen.</p><h3>De Gaia-bril</h3><p>Gegevens: ESA/Gaia/DPAC, Gaia Data Release 4. De gloed telt 101.836.005 bronnen uit de tabel van het neurale netwerk. De stippen zijn een willekeurige steekproef uit Gaia’s catalogi per soort, met een vereenvoudigd knipperritme. Het cijfer van 281 miljoen veranderlijke bronnen (en nog eens 111 miljoen mogelijk veranderlijke) komt uit het officiële overzichtsartikel van Gaia DR4.</p></aside>
+</main>
+<script>
+document.querySelectorAll('.cp').forEach(function(b){b.addEventListener('click',function(){var t=b.closest('.code').querySelector('pre').textContent;function ok(){b.textContent='Gekopieerd';setTimeout(function(){b.textContent='Kopieer'},1600)}
+if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,function(){sel()});else sel();
+function sel(){var r=document.createRange();r.selectNodeContents(b.closest('.code').querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(e){}}})});
+window.addEventListener('message',function(e){if(e.origin!==location.origin||!e.data||!e.data.gaiaHeight)return;document.querySelectorAll('.g iframe').forEach(function(f){if(f.contentWindow===e.source)f.style.height=e.data.gaiaHeight+'px'})});
+</script>
+</body>
+</html>

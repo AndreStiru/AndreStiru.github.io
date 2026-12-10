@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zet de Gaia-bril op: veranderlijke sterren boven Vlaanderen</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#FFF8F3;--ink:#2B2321;--brown:#4E4543;--muted:#6F6663;--lav:#A996F2;--deep:#6E56CF;--pale:#ECE9FC;--night:#110D24;--night2:#1d1740;--star:#F4EEFF}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--cream)}
+body{margin:0;display:flow-root;background:var(--cream);color:var(--ink);font:18px/1.7 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+.bar{position:fixed;left:0;top:0;height:3px;width:0;background:var(--lav);z-index:20}
+.topfade{position:fixed;left:0;right:0;top:0;height:110px;background:linear-gradient(var(--cream) 10%,rgba(255,248,243,0));z-index:10;pointer-events:none;opacity:0;transition:opacity .4s}
+.topfade.on{opacity:1}
+
+
+.col{max-width:660px;margin:0 auto;padding:0 22px}
+.story{padding:72px 22px 24px}
+main>.story:first-child{padding-top:8px}
+.story p{margin:0 0 1.35em}
+.r{will-change:opacity,transform}
+.js .r{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.js .r.in{opacity:1;transform:none}
+.js .r.past{opacity:.32;transform:translateY(-6px)}
+h2{font:600 clamp(1.6rem,4vw,2.1rem)/1.12 Oswald,sans-serif;margin:1.6em 0 .6em;text-wrap:balance}
+a{color:var(--deep);text-underline-offset:3px}
+
+
+.win{max-width:820px;margin:8px auto 0;padding:0 12px}
+.win .frame{background:radial-gradient(140% 100% at 50% 0%,var(--night2) 0%,var(--night) 70%);border-radius:22px;padding:22px clamp(12px,3vw,30px) 18px;color:var(--star);box-shadow:0 30px 60px -30px rgba(17,13,36,.55)}
+.win h3{font:600 1.35rem/1.15 Oswald,sans-serif;margin:0 0 4px}
+.win .sub{font-size:.95rem;line-height:1.5;color:#c9c0e6;margin:0 0 14px;max-width:44em}
+.dome{position:relative;width:100%;max-width:620px;aspect-ratio:1;margin:0 auto;touch-action:manipulation;cursor:pointer}
+.dome canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;margin:12px 0 4px;font-size:.9rem;color:#d9d2f2}
+.ctl input[type=range]{width:200px;accent-color:var(--lav);height:28px}
+.ctl input[type=date]{font:inherit;font-size:16px;background:rgba(255,255,255,.08);color:var(--star);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:5px 8px;color-scheme:dark}
+.ctl b{font-variant-numeric:tabular-nums;color:var(--star);min-width:3.2em;display:inline-block}
+.pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0 2px}
+.pills button{font:500 .86rem/1 Figtree,sans-serif;color:var(--star);background:rgba(255,255,255,.06);border:1.5px solid rgba(169,150,242,.55);border-radius:999px;padding:10px 15px;min-height:40px;cursor:pointer}
+.pills button[aria-pressed=true]{background:var(--lav);border-color:var(--lav);color:var(--night)}
+.pills button:focus-visible,.ctl input:focus-visible,.dome:focus-visible{outline:2px solid var(--lav);outline-offset:3px}
+.panel{margin:12px auto 0;max-width:620px;min-height:4.6em;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 16px;font-size:.95rem;line-height:1.55;color:#e6e0f7}
+.panel h4{font:600 1.05rem/1.2 Oswald,sans-serif;margin:0 0 4px;color:var(--star)}
+.panel .meta{font-size:.82rem;color:#a99fcc;margin:6px 0 0}
+.panel .hint{color:#a99fcc}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:.85rem;color:#d9d2f2;margin:10px 0 0}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.win{scroll-margin-top:96px}
+@media (max-width:520px){.win{padding:0 6px}.win .frame{padding:18px 10px 14px;border-radius:18px}.ctl input[type=range]{width:150px}}
+.cap{font-size:.8rem;color:var(--muted);text-align:center;margin:10px auto 0;max-width:620px}
+
+
+.fam{max-width:820px;margin:6px auto 30px;padding:0 12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.fam div{background:#fff;border-radius:16px;padding:14px 14px 12px;border-top:5px solid var(--c)}
+.fam svg{display:block;width:100%;height:46px;margin:2px 0 8px;overflow:visible}
+.fam b{display:block;font:600 1.08rem/1.15 Oswald,sans-serif}
+.fam span{display:block;font-size:.86rem;line-height:1.45;color:var(--muted);margin-top:4px}
+.fam em{font-style:normal;color:var(--ink);font-weight:700}
+@media (max-width:760px){.fam{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+.more{max-width:820px;margin:40px auto 0;padding:0 12px}
+.more h2{margin:0 0 14px;font-size:1.35rem}
+.more .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.more a{display:block;background:#fff;border-radius:16px;padding:14px 16px;text-decoration:none;color:var(--ink);border-top:4px solid var(--lav);min-height:44px}
+.more a:hover,.more a:focus-visible{border-top-color:var(--deep);outline:none;box-shadow:0 8px 24px -14px rgba(43,35,33,.4)}
+.more b{display:block;font:600 1.02rem/1.25 Oswald,sans-serif;margin-bottom:4px}
+.more span{display:block;font-size:.86rem;line-height:1.45;color:var(--muted)}
+.more em{font-style:normal;color:var(--deep);font-weight:700;font-size:.8rem}
+
+
+.method{max-width:820px;margin:40px auto 24px;padding:0 12px}
+.method .box{background:var(--pale);border-radius:20px;padding:22px clamp(16px,3vw,30px) 8px}
+.method h2{margin:0 0 12px;font-size:1.35rem}
+.method .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 28px}
+.method h3{font-size:.95rem;margin:0 0 4px}
+.method p{font-size:.88rem;line-height:1.6;margin:0 0 16px;color:var(--brown)}
+
+
+body{padding:10px 0 6px}
+.win,.fam{margin:0 auto}
+.src{max-width:820px;margin:10px auto 0;padding:0 12px;font-size:.78rem;line-height:1.5;color:var(--muted);text-align:center}
+
+</style>
+</head>
+<body>
+<section aria-labelledby="w2t" class="win" id="w2">
+<div class="frame">
+<h3 id="w2t">Zet de Gaia-bril op</h3>
+<p class="sub">Dezelfde hemel, met de veranderlijke bronnen die Gaia vond. De gloed is de Melkweg, waar ze het dichtst opeen zitten. Elke stip knippert in het ritme van haar soort, sterk versneld. Tik op een sterrenbeeld voor het aantal.</p>
+<div aria-label="Gaia-bril" class="pills" role="group"><button aria-pressed="false" data-b="0" type="button">Zonder bril</button><button aria-pressed="true" data-b="1" type="button">Met Gaia-bril</button></div>
+<div aria-label="Sterrenkaart met de veranderlijke bronnen uit Gaia" class="dome" tabindex="0"><canvas></canvas></div>
+<div class="ctl"><label>Datum <input class="date" type="date"/></label><label>Uur <input class="hour" max="31" min="17" step="0.0833" type="range" value="22"/></label><b class="hv">22:00</b></div>
+<div class="leg"><span><i style="background:#ffc94d"></i>kloppers</span><span><i style="background:#7fb0ff"></i>verduisteraars</span><span><i style="background:#ff8cc8"></i>flakkeraars</span><span><i style="background:#86f08a"></i>buitenbeentjes</span></div>
+<div aria-live="polite" class="panel"><span class="hint">Tik op een sterrenbeeld. In Cassiopeia, de W die je elke heldere nacht ziet, zag Gaia er al ruim twee miljoen.</span></div>
+</div>
+<p class="cap">De stippen zijn een steekproef van 27.371 bronnen; in werkelijkheid zijn het er veel meer. Aantallen per sterrenbeeld uit de lijst van 101,8 miljoen bronnen die een neuraal netwerk ordende.</p>
+</section>
+<p class="src">Bron: ESA/Gaia/DPAC, Gaia DR4. Sterrenkaart: d3-celestial (Olaf Frohn).</p>
+<script>
+{
+document.documentElement.classList.add('js');
+const $=s=>document.querySelector(s),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---------- tekst die opkomt en wegdoezelt ---------- */
+const R=[...document.querySelectorAll('.r')];
+const scrolls=()=>document.documentElement.scrollHeight>innerHeight+40;let scMode=null;
+function onScroll(){const vh=innerHeight,h=document.documentElement.scrollHeight-vh,bar=$('#bar'),tf=$('#topfade');if(bar)bar.style.width=(h>0?scrollY/h*100:0)+'%';
+ if(tf)tf.classList.toggle('on',scrollY>60);
+ const sc=scrolls();
+ if(sc!==scMode){scMode=sc;if(!sc)for(const el of R){el.classList.remove('past');revealIO.unobserve(el);revealIO.observe(el)}}
+ if(!sc)return;
+ for(const el of R){const b=el.getBoundingClientRect();
+  if(b.top<vh*.9&&b.bottom>vh*.16)el.classList.add('in'),el.classList.remove('past');
+  else if(b.bottom<=vh*.16)el.classList.add('past','in');
+  else el.classList.remove('in','past')}}
+let tick=false;addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(()=>{tick=false;onScroll()})}},{passive:true});addEventListener('resize',onScroll);
+const revealIO=new IntersectionObserver(es=>{if(scrolls())return;for(const e of es)if(e.isIntersecting)e.target.classList.add('in')},{threshold:.15});R.forEach(el=>revealIO.observe(el));
+onScroll();
+/* ---------- hoogte doorgeven aan de pagina die de iframe toont ---------- */
+if(window.parent!==window){let lastH=0;const postH=()=>{const h=Math.ceil(document.body.getBoundingClientRect().height);if(Math.abs(h-lastH)>2){lastH=h;window.parent.postMessage({gaiaHeight:h},'*')}};new ResizeObserver(postH).observe(document.body);addEventListener('load',postH);postH()}
+/* ---------- vier families ---------- */
+const FAMS=[['klop','#ffc94d','Kloppers','Zwellen op en krimpen weer.','o.a. <em>4,4 miljoen</em> rode reuzen'],['ver','#7fb0ff','Verduisteraars','Een begeleider schuift ervoor.','o.a. <em>2,4 miljoen</em> dubbelsterren'],['flak','#ff8cc8','Flakkeraars','Vlekken, uitbarstingen, jonge sterren.','o.a. <em>18,2 miljoen</em> sterren met vlekken'],['buiten','#86f08a','Buitenbeentjes','Verre sterrenstelsels, lenseffecten.','o.a. <em>2 miljoen</em> verre sterrenstelsels']];
+const ink={klop:'#c99400',ver:'#3d6fd6',flak:'#d1448c',buiten:'#2f9e46'};
+function shape(f,ph){if(f==='ver')return Math.abs(((ph+.5)%1)-.5)<.06?0:1;if(f==='klop')return ph<.15?ph/.15:1-(ph-.15)/.85;if(f==='flak')return .5+.5*Math.sin(6.2832*ph)*Math.sin(17*ph+1);return .5+.5*Math.sin(6.2832*ph)}
+if($('#fam')){$('#fam').innerHTML=FAMS.map(([k,c,n,d,cnt])=>`<div style="--c:${c}"><svg viewBox="0 0 200 46" preserveAspectRatio="none" aria-hidden="true"><path d="${Array.from({length:101},(_,i)=>(i?'L':'M')+(i*2)+','+(40-shape(k,(i/50)%1)*34).toFixed(1)).join('')}" fill="none" stroke="${ink[k]}" stroke-width="2.2" vector-effect="non-scaling-stroke"/><circle r="4.5" fill="${ink[k]}" data-k="${k}"/></svg><b>${n}</b><span>${d}</span><span>${cnt}</span></div>`).join('');
+{const dots=[...document.querySelectorAll('#fam circle')];const go=t=>{for(const d of dots){const ph=(t/1000/3)%2,p=ph%1;d.setAttribute('cx',ph*100);d.setAttribute('cy',40-shape(d.dataset.k,p)*34)}if(!RM)requestAnimationFrame(go)};requestAnimationFrame(go)}}
+/* ---------- hemelkoepels ---------- */
+const LAT=51.13*Math.PI/180,LON=4.57;
+const CON={And:'Andromeda',Ant:'Luchtpomp',Aps:'Paradijsvogel',Aqr:'Waterman',Aql:'Arend',Ara:'Altaar',Ari:'Ram',Aur:'Voerman',Boo:'Ossenhoeder',Cae:'Graveerstift',Cam:'Giraffe',Cnc:'Kreeft',CVn:'Jachthonden',CMa:'Grote Hond',CMi:'Kleine Hond',Cap:'Steenbok',Car:'Kiel',Cas:'Cassiopeia',Cen:'Centaur',Cep:'Cepheus',Cet:'Walvis',Cha:'Kameleon',Cir:'Passer',Col:'Duif',Com:'Hoofdhaar',CrA:'Zuiderkroon',CrB:'Noorderkroon',Crv:'Raaf',Crt:'Beker',Cru:'Zuiderkruis',Cyg:'Zwaan',Del:'Dolfijn',Dor:'Goudvis',Dra:'Draak',Equ:'Veulen',Eri:'Eridanus',For:'Oven',Gem:'Tweelingen',Gru:'Kraanvogel',Her:'Hercules',Hor:'Slingeruurwerk',Hya:'Waterslang',Hyi:'Kleine Waterslang',Ind:'Indiaan',Lac:'Hagedis',Leo:'Leeuw',LMi:'Kleine Leeuw',Lep:'Haas',Lib:'Weegschaal',Lup:'Wolf',Lyn:'Lynx',Lyr:'Lier',Men:'Tafelberg',Mic:'Microscoop',Mon:'Eenhoorn',Mus:'Vlieg',Nor:'Winkelhaak',Oct:'Octant',Oph:'Slangendrager',Ori:'Orion',Pav:'Pauw',Peg:'Pegasus',Per:'Perseus',Phe:'Phoenix',Pic:'Schilder',Psc:'Vissen',PsA:'Zuidervis',Pup:'Achtersteven',Pyx:'Kompas',Ret:'Net',Sge:'Pijl',Sgr:'Schutter',Sco:'Schorpioen',Scl:'Beeldhouwer',Sct:'Schild',Ser:'Slang',Sex:'Sextant',Tau:'Stier',Tel:'Telescoop',Tri:'Driehoek',TrA:'Zuiderdriehoek',Tuc:'Toekan',UMa:'Grote Beer',UMi:'Kleine Beer',Vel:'Zeilen',Vir:'Maagd',Vol:'Vliegende Vis',Vul:'Vosje'};
+const FAM={cep:'klop',rr:'klop',lpv:'klop',eb:'ver',tr:'ver',rot:'flak',yso:'flak',sts:'flak',agn:'buiten',ml:'buiten'},FC={klop:'#ffc94d',ver:'#7fb0ff',flak:'#ff8cc8',buiten:'#86f08a'},FORD={klop:0,ver:1,flak:2,buiten:3};
+const BCON={Algol:'Per',Mira:'Cet',Betelgeuze:'Ori','Delta Cephei':'Cep','RR Lyrae':'Lyr'};
+const ALGOL=[47.042,40.956],ALMACH=[30.975,42.33],A_T0=Date.UTC(2026,11,28,18,20),A_P=2.867328*864e5,A_S=.067*864e5;
+const algolMag=d=>{let dt=((d.getTime()-A_T0)%A_P+A_P)%A_P;if(dt>A_P/2)dt-=A_P;return 2.1+1.3*Math.exp(-.5*(dt/A_S)**2)};
+const nl=n=>n.toLocaleString('nl-BE'),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let SKY,EX,CNT,PTS=[];const T={d:null,listeners:[]};
+function setTime(d,src){T.d=d;T.listeners.forEach(f=>f(src))}
+{const n=new Date();setTime(new Date(n.getFullYear(),n.getMonth(),n.getDate(),22,0))}
+const jd=d=>d.getTime()/864e5+2440587.5;
+const lst=d=>{const g=280.46061837+360.98564736629*(jd(d)-2451545);return((g+LON)%360+360)%360};
+function altaz(ra,dec,L){const H=(L-ra)*Math.PI/180,d=dec*Math.PI/180,alt=Math.asin(Math.sin(d)*Math.sin(LAT)+Math.cos(d)*Math.cos(LAT)*Math.cos(H)),az=Math.atan2(-Math.sin(H)*Math.cos(d),Math.cos(LAT)*Math.sin(d)-Math.sin(LAT)*Math.cos(d)*Math.cos(H));return[alt,az]}
+const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+function Dome(sec,gaia){
+ const cv=sec.querySelector('canvas'),ctx=cv.getContext('2d'),dome=sec.querySelector('.dome'),panel=sec.querySelector('.panel'),dateEl=sec.querySelector('.date'),hourEl=sec.querySelector('.hour'),hv=sec.querySelector('.hv'),glowC=document.createElement('canvas');
+ let W=0,R=0,cx=0,cy=0,dpr=1,P=null,sel=null,L=0,vis=false,bril=gaia?0:0,target=gaia?1:0,seen=false,last=0;
+ const xy=(ra,dec)=>{const[a,z]=altaz(ra,dec,L);if(a<0)return null;const r=R*Math.tan((Math.PI/2-a)/2);return[cx-r*Math.sin(z),cy-r*Math.cos(z)]};
+ function syncCtl(){const d=T.d;let h=d.getHours()+d.getMinutes()/60;const base=new Date(d);if(h<12){h+=24;base.setDate(base.getDate()-1)}dateEl.value=ymd(base);hourEl.value=h;hv.textContent=pad(d.getHours())+':'+pad(d.getMinutes())}
+ function fromCtl(){const[y,m,dd]=dateEl.value.split('-').map(Number);if(!y)return;const h=+hourEl.value,d=new Date(y,m-1,dd,0,0);d.setMinutes(Math.round(h*60));setTime(d,sec)}
+ dateEl.addEventListener('input',fromCtl);hourEl.addEventListener('input',fromCtl);
+ function size(){dpr=Math.min(2,devicePixelRatio||1);W=dome.clientWidth;cv.width=glowC.width=W*dpr;cv.height=glowC.height=W*dpr;R=W/2-26;cx=cy=W/2;compute()}
+ function compute(){if(!SKY||!W)return;L=lst(T.d);
+  P={stars:SKY.stars.filter(s=>Math.abs(s[0]-ALGOL[0])+Math.abs(s[1]-ALGOL[1])>.2).map(s=>{const p=xy(s[0],s[1]);return p&&[p[0],p[1],s[2],s[3]]}).filter(Boolean),
+   lines:Object.values(SKY.lines).flat().map(seg=>seg.map(([a,b])=>xy(a,b))),
+   con:Object.entries(SKY.cen).map(([k,v])=>{const p=xy(v[0],v[1]);return p&&[CON[k]||k,p[0],p[1],k,v[2]]}).filter(Boolean),
+   bright:EX.bright.map(b=>({b,p:xy(b.ra,b.dec)})),algol:xy(...ALGOL),almach:xy(...ALMACH),amag:algolMag(T.d),
+   pts:gaia?PTS.filter((s,i)=>W>=520||i%2===0).map(s=>{const p=xy(s.ra,s.dec);return p&&{s,x:p[0],y:p[1]}}).filter(Boolean):[]};
+  if(gaia){const g=glowC.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,W);g.globalCompositeOperation='lighter';
+   for(const[ra,dec,ld]of EX.glow){if(ld<2.3)continue;const p=xy(ra,dec);if(!p)continue;const a=Math.min(.3,(ld-2.3)/2.7*.3),rr=R*.055,gr=g.createRadialGradient(p[0],p[1],0,p[0],p[1],rr);gr.addColorStop(0,`rgba(169,150,242,${a})`);gr.addColorStop(1,'rgba(169,150,242,0)');g.fillStyle=gr;g.fillRect(p[0]-rr,p[1]-rr,2*rr,2*rr)}}
+  syncCtl();if(sel&&sel.redo)sel.redo()}
+ T.listeners.push(src=>{compute();if(!gaia)sec.querySelectorAll('.pills button').forEach(b=>b.setAttribute('aria-pressed',+new Date(b.dataset.t)===+T.d))});
+ const sr=m=>Math.max(.55,(5.4-m)*.78)*(W/620+.25);
+ function draw(now){if(!vis)return;const t=now/1000,dt=Math.min(.1,(now-last)/1000||0);last=now;if(gaia&&bril!==target){bril+=Math.sign(target-bril)*dt/(RM?.001:2.2);bril=Math.max(0,Math.min(1,bril))}
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,W);
+  const hg=ctx.createRadialGradient(cx,cy,R*.2,cx,cy,R*1.06);hg.addColorStop(0,'#0c0a22');hg.addColorStop(.86,'#141134');hg.addColorStop(1,'#2b2560');ctx.fillStyle=hg;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.fill();
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.clip();
+  if(gaia&&bril>0){ctx.globalAlpha=bril;ctx.drawImage(glowC,0,0,W,W);ctx.globalAlpha=1}
+  ctx.strokeStyle=`rgba(150,165,255,${.32-.2*bril})`;ctx.lineWidth=1;
+  for(const seg of P.lines){ctx.beginPath();let pen=false;for(const p of seg){if(!p){pen=false;continue}pen?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);pen=true}ctx.stroke()}
+  for(const[x,y,m,bv]of P.stars){ctx.globalAlpha=(1-.62*bril)*(m<4?1:.85);ctx.fillStyle=bv>1.2?'#ffd2a8':bv<.2?'#d6e4ff':'#fff';ctx.beginPath();ctx.arc(x,y,sr(m),0,7);ctx.fill()}
+  if(P.algol){const r=sr(P.amag);ctx.globalAlpha=1-.62*bril;ctx.fillStyle='#e8efff';ctx.beginPath();ctx.arc(P.algol[0],P.algol[1],r,0,7);ctx.fill()}
+  ctx.globalAlpha=1;
+  if(gaia&&bril>0){const sz=W<520?1.7:2.2;for(const o of P.pts){const s=o.s,f=FAM[s.k],on=Math.max(0,Math.min(1,bril*1.6-FORD[f]*.18));if(!on)continue;const b=RM?.7:shape(f,(t/s.T+s.off)%1);ctx.globalAlpha=on*(.14+.8*b);ctx.fillStyle=FC[f];ctx.fillRect(o.x-sz/2,o.y-sz/2,sz,sz)}ctx.globalAlpha=1}
+  ctx.restore();
+  const small=W<460;ctx.font=(small?'500 10px':'500 12px')+' Figtree,system-ui,sans-serif';ctx.textAlign='center';
+  if(!gaia){for(const o of P.bright){if(!o.p)continue;const isA=o.b.n==='Algol',b=isA?1:(RM?1:shape('klop',(t/7+o.b.ra)%1));ctx.strokeStyle='#ffc94d';ctx.lineWidth=1.4;ctx.globalAlpha=.35+.65*b;ctx.beginPath();ctx.arc(o.p[0],o.p[1],10+2.5*b,0,7);ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle='#ffe7a6';ctx.fillText(o.b.n,o.p[0],o.p[1]-16)}
+   if(P.almach){ctx.fillStyle='rgba(214,228,255,.7)';ctx.fillText('Almach',P.almach[0],P.almach[1]+18)}}
+  ctx.fillStyle=`rgba(190,200,255,${.75-.3*bril})`;for(const l of P.con)if(l[4]<=(small?1:2))ctx.fillText(l[0],l[1],l[2]);
+  if(sel&&sel.x!=null){ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.setLineDash([3,4]);ctx.beginPath();ctx.arc(sel.x,sel.y,24,0,7);ctx.stroke();ctx.setLineDash([])}
+  ctx.fillStyle='#cfc6ee';ctx.font='600 13px Oswald,sans-serif';[['N',0,-1],['O',-1,0],['Z',0,1],['W',1,0]].forEach(([l,a,b])=>ctx.fillText(l,cx+a*(R+14),cy+b*(R+14)+5));
+  requestAnimationFrame(draw)}
+ function show(h){panel.innerHTML=h}
+ function pickBright(o){const b=o.b;let extra='';if(b.n==='Algol'){const pct=Math.round(Math.pow(10,-.4*(P.amag-2.1))*100);extra=`<p class="meta">Op het gekozen moment geeft Algol ${pct>=97?'haar normale licht':'zo’n '+pct+' procent van haar normale licht'}.</p>`}
+  sel={x:o.p[0],y:o.p[1],redo:()=>{const n=P.bright.find(q=>q.b.n===b.n);if(n&&n.p)pickBright(n);else{sel=null;show('<span class="hint">Die ster staat op dit uur onder de horizon.</span>')}}};
+  show(`<h4>${esc(b.n)}</h4><div>${esc(b.k)}. ${esc(b.n==='Algol'?'Een zwakkere ster schuift om de 2,9 dagen gedeeltelijk voor een helderdere. Het licht zakt dan in enkele uren tot ongeveer een derde, en neemt daarna weer toe. Vergelijk met Almach, die normaal ongeveer even helder is.':b.txt)}</div>${extra}<p class="meta">${b.gaia?'Staat in de lijsten van Gaia DR4.':'Staat niet in de lijsten van Gaia DR4.'}</p>`)}
+ function pickCon(l){sel={x:l[1],y:l[2]};const n=CNT[l[3]]||0,b=EX.bright.filter(o=>BCON[o.n]===l[3]);
+  show(`<h4>${esc(l[0])}</h4><div>In dit sterrenbeeld zag Gaia <b>${nl(n)}</b> bronnen die van helderheid veranderen.${b.length?' Met het blote oog of een verrekijker zie je er hier één knipperen: '+esc(b.map(o=>o.n).join(', '))+'.':''}</div>`)}
+ cv.addEventListener('click',e=>{if(!P)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  if(!gaia){let best=null,bd=1000;for(const o of P.bright){if(!o.p)continue;const d=(o.p[0]-x)**2+(o.p[1]-y)**2;if(d<bd){bd=d;best=o}}if(best)pickBright(best);return}
+  let best=null,bd=1e9;for(const l of P.con){const d=(l[1]-x)**2+(l[2]-y)**2;if(d<bd){bd=d;best=l}}if(best)pickCon(best)});
+ if(gaia)sec.querySelectorAll('.pills button').forEach(b=>b.onclick=()=>{target=+b.dataset.b;seen=true;sec.querySelectorAll('.pills button').forEach(q=>q.setAttribute('aria-pressed',q===b))});
+ else sec.querySelectorAll('.pills button').forEach(b=>b.onclick=()=>{setTime(new Date(b.dataset.t),sec);const a=P.bright.find(q=>q.b.n==='Algol');if(a&&a.p)pickBright(a)});
+ new ResizeObserver(size).observe(dome);
+ new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(gaia&&v&&!seen){seen=true;bril=0;target=1}if(v&&!vis){vis=true;last=performance.now();requestAnimationFrame(draw)}vis=v},{threshold:.35}).observe(dome);
+ return{size}}
+const NEED=$('#w2')?['sky.json','extra.json','con_counts.json','pts.json']:$('#w1')?['sky.json','extra.json']:[];
+if(NEED.length)Promise.all(NEED.map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.json()}))).then(([s,e,c={},d={}])=>{SKY=s;EX=e;CNT=c;
+ for(const k in d)for(const[ra,dec,P]of d[k])PTS.push({k,ra,dec,T:Math.min(8,Math.max(.45,.5*Math.pow((P>0?P:20)/.04,.25))),off:Math.random()});
+ if($('#w1'))Dome($('#w1'),false).size();if($('#w2'))Dome($('#w2'),true).size()}).catch(err=>{console.error(err);document.querySelectorAll('.panel').forEach(p=>p.textContent='De sterrenkaart kon niet geladen worden. Herlaad de pagina.')});
+}
+</script>
+</body>
+</html>

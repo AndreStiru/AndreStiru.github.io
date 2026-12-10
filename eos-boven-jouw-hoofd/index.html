@@ -1,112 +1,285 @@
-<!doctype html>
-<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Boven jouw hoofd (prototype)</title><link rel="icon" href="data:,">
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boven jouw hoofd knipperen miljoenen sterren</title>
+<link rel="icon" href="data:,">
+<meta name="claude:search" content="Interactief wetenschapsartikel over veranderlijke sterren in de nieuwe Gaia-gegevens. De lezer scrolt door een verhaal met twee draaibare hemelkaarten van de sterrenhemel boven Vlaanderen: eerst wat je met het blote oog ziet, dan wat de ruimtetelescoop zag. Donkere nachtpanelen op een crèmekleurige pagina, in de stijl van een populairwetenschappelijk magazine.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
 <style>
-body{font-family:Georgia,serif;margin:0;color:#222;line-height:1.65;background:#fff}
-.col{max-width:640px;margin:0 auto;padding:0 18px}
-.proto{font-family:system-ui,sans-serif;background:#fff3c4;font-size:.85rem;padding:8px 18px;text-align:center}
-h1{font-family:system-ui,sans-serif;font-size:2.2rem;line-height:1.15;margin:40px 0 10px}
-.lede{font-size:1.2rem;color:#444}
-p{font-size:1.08rem}
-.viz{max-width:720px;margin:36px auto;padding:0 12px;font-family:system-ui,sans-serif}
-.viz h2{font-size:1.15rem;margin:0 0 4px}.viz .sub{font-size:.92rem;color:#555;margin:0 0 10px}
-.wrap{position:relative;width:100%;aspect-ratio:1;touch-action:manipulation}
-canvas{position:absolute;inset:0;width:100%;height:100%}
-.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;margin:10px 0;font-size:.92rem}
-.ctl input[type=range]{width:180px}
-.card{border:1px solid #ccc;padding:10px 12px;margin-top:8px;display:none;font-size:.95rem}.card h3{margin:0 0 4px;font-size:1rem}
-.leg{font-size:.85rem;color:#555;text-align:center}.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 10px}
-.small{font-size:.8rem;color:#666;font-family:system-ui,sans-serif}
-</style></head><body>
-<div class="proto">Ruw prototype: de tekst is opvultekst, de opmaak volgt later.</div>
-<div class="col">
-<h1>Boven jouw hoofd knipperen miljoenen sterren</h1>
-<p class="lede">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua, ut enim ad minim veniam.</p>
-<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Cras mattis consectetur purus sit amet fermentum. Donec ullamcorper nulla non metus auctor fringilla.</p>
-<p>Maecenas faucibus mollis interdum. Nullam quis risus eget urna mollis ornare vel eu leo. Vestibulum id ligula porta felis euismod semper. Curabitur blandit tempus porttitor.</p>
-</div>
+/* VOICE: rustig, verwonderd, een magazineverhaal dat de lezer naar buiten stuurt
+   IDEA: een avondwandeling: het verhaal op papier, onderbroken door twee 'vensters' op de nachthemel
+   PICTURE: een koepel van de hemel boven Vlaanderen, eerst met het blote oog, dan met een Gaia-bril
+   COLOUR and TYPE: Eos-crème en inkt, lavendel als accent, diepe nachtblauwe vensters; Oswald + Figtree
+   LAYOUT: één leeskolom, nachtvensters breder dan de tekst, tekst die bij het scrollen opkomt en wegdoezelt */
+:root{--cream:#FFF8F3;--ink:#2B2321;--brown:#4E4543;--muted:#6F6663;--lav:#A996F2;--deep:#6E56CF;--pale:#ECE9FC;--night:#110D24;--night2:#1d1740;--star:#F4EEFF}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--cream)}
+body{margin:0;display:flow-root;background:var(--cream);color:var(--ink);font:18px/1.7 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
 
-<section class="viz" id="v1">
-  <h2>Wat je vanavond ziet</h2>
-  <p class="sub">De hemel boven Vlaanderen. Het midden is recht boven je, de rand is de horizon. Enkele heldere sterren veranderen zelf van helderheid: ze zijn omcirkeld. Tik erop.</p>
-  <div class="wrap"><canvas></canvas></div>
-  <div class="ctl"><label>Datum <input type="date" class="date"></label><label>Uur <input type="range" class="hour" min="18" max="30" step="0.25" value="22"> <b class="hv">22:00</b></label></div>
-  <div class="card"></div>
+<style>
+.bar{position:fixed;left:0;top:0;height:3px;width:0;background:var(--lav);z-index:20}
+.topfade{position:fixed;left:0;right:0;top:0;height:110px;background:linear-gradient(var(--cream) 10%,rgba(255,248,243,0));z-index:10;pointer-events:none;opacity:0;transition:opacity .4s}
+.topfade.on{opacity:1}
+</style>
+<div class="bar" id="bar"></div><div class="topfade" id="topfade"></div>
+
+<style>
+.col{max-width:660px;margin:0 auto;padding:0 22px}
+.story{padding:72px 22px 24px}
+main>.story:first-child{padding-top:8px}
+.story p{margin:0 0 1.35em}
+.r{will-change:opacity,transform}
+.js .r{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.js .r.in{opacity:1;transform:none}
+.js .r.past{opacity:.32;transform:translateY(-6px)}
+h2{font:600 clamp(1.6rem,4vw,2.1rem)/1.12 Oswald,sans-serif;margin:1.6em 0 .6em;text-wrap:balance}
+a{color:var(--deep);text-underline-offset:3px}
+</style>
+<main>
+<section class="col story">
+  <p class="r">Kijk op een heldere avond naar boven, en de sterren lijken er al eeuwen hetzelfde bij te staan. Dat is een illusie. ‘De sterrenhemel lijkt onveranderlijk, maar schijn bedriegt’, zegt sterrenkundige Katrien Kolenberg (UAntwerpen, VUB en KU Leuven). ‘Wie nauwkeurig genoeg meet, ziet dat heel wat sterren in helderheid variëren.’</p>
+  <p class="r">Niemand heeft dat ooit zo grondig gemeten als Gaia. De Europese ruimtetelescoop bracht vanaf 2014 de hele hemel in kaart. Daarbij keek hij niet één keer naar elke ster, maar keer op keer: gemiddeld zo’n zestig keer in vijfenhalf jaar.</p>
+  <p class="r">Op 2 december gaf het Europese ruimtevaartagentschap ESA al die metingen vrij, voor 2,8 miljard hemelobjecten. Het Gaia-team beschouwt er 281 miljoen van als veranderlijk: hun licht wordt sterker en zwakker. Een handvol daarvan zie je gewoon met het blote oog. Zo ziet de hemel er vanavond uit boven Vlaanderen.</p>
 </section>
 
-<div class="col">
-<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean lacinia bibendum nulla sed consectetur. Etiam porta sem malesuada magna mollis euismod. Donec sed odio dui.</p>
-<p>Nulla vitae elit libero, a pharetra augue. Morbi leo risus, porta ac consectetur ac, vestibulum at eros. Praesent commodo cursus magna, vel scelerisque nisl consectetur et.</p>
-<p>Fusce dapibus, tellus ac cursus commodo, tortor mauris condimentum nibh, ut fermentum massa justo sit amet risus. Sed posuere consectetur est at lobortis.</p>
-</div>
-
-<section class="viz" id="v2">
-  <h2>Zet de Gaia-bril op</h2>
-  <p class="sub">Dezelfde hemel, met wat de ruimtetelescoop Gaia vond: miljoenen sterren die van helderheid veranderen, bijna allemaal te zwak voor je ogen. De gloed is de Melkweg. Tik op een sterrenbeeld voor het aantal.</p>
-  <div class="wrap"><canvas></canvas></div>
-  <div class="ctl"><label>Datum <input type="date" class="date"></label><label>Uur <input type="range" class="hour" min="18" max="30" step="0.25" value="22"> <b class="hv">22:00</b></label></div>
-  <p class="leg"><i style="background:#ffc94d"></i>sterren die kloppen<i style="background:#7fb0ff"></i>verduisteraars<i style="background:#ff8cc8"></i>flakkeraars<i style="background:#86f08a"></i>buitenbeentjes</p>
-  <div class="card"></div>
+<style>
+.win{max-width:820px;margin:8px auto 0;padding:0 12px}
+.win .frame{background:radial-gradient(140% 100% at 50% 0%,var(--night2) 0%,var(--night) 70%);border-radius:22px;padding:22px clamp(12px,3vw,30px) 18px;color:var(--star);box-shadow:0 30px 60px -30px rgba(17,13,36,.55)}
+.win h3{font:600 1.35rem/1.15 Oswald,sans-serif;margin:0 0 4px}
+.win .sub{font-size:.95rem;line-height:1.5;color:#c9c0e6;margin:0 0 14px;max-width:44em}
+.dome{position:relative;width:100%;max-width:620px;aspect-ratio:1;margin:0 auto;touch-action:manipulation;cursor:pointer}
+.dome canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;margin:12px 0 4px;font-size:.9rem;color:#d9d2f2}
+.ctl input[type=range]{width:200px;accent-color:var(--lav);height:28px}
+.ctl input[type=date]{font:inherit;font-size:16px;background:rgba(255,255,255,.08);color:var(--star);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:5px 8px;color-scheme:dark}
+.ctl b{font-variant-numeric:tabular-nums;color:var(--star);min-width:3.2em;display:inline-block}
+.pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0 2px}
+.pills button{font:500 .86rem/1 Figtree,sans-serif;color:var(--star);background:rgba(255,255,255,.06);border:1.5px solid rgba(169,150,242,.55);border-radius:999px;padding:10px 15px;min-height:40px;cursor:pointer}
+.pills button[aria-pressed=true]{background:var(--lav);border-color:var(--lav);color:var(--night)}
+.pills button:focus-visible,.ctl input:focus-visible,.dome:focus-visible{outline:2px solid var(--lav);outline-offset:3px}
+.panel{margin:12px auto 0;max-width:620px;min-height:4.6em;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 16px;font-size:.95rem;line-height:1.55;color:#e6e0f7}
+.panel h4{font:600 1.05rem/1.2 Oswald,sans-serif;margin:0 0 4px;color:var(--star)}
+.panel .meta{font-size:.82rem;color:#a99fcc;margin:6px 0 0}
+.panel .hint{color:#a99fcc}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:.85rem;color:#d9d2f2;margin:10px 0 0}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.win{scroll-margin-top:96px}
+@media (max-width:520px){.win{padding:0 6px}.win .frame{padding:18px 10px 14px;border-radius:18px}.ctl input[type=range]{width:150px}}
+.cap{font-size:.8rem;color:var(--muted);text-align:center;margin:10px auto 0;max-width:620px}
+</style>
+<section class="win r" id="w1" aria-labelledby="w1t">
+  <div class="frame">
+    <h3 id="w1t">Wat je vanavond ziet</h3>
+    <p class="sub">De sterrenhemel boven Vlaanderen. Het midden is recht boven je, de rand is de horizon. Schuif het uur, of tik op een omcirkelde ster: die verandert zelf van helderheid.</p>
+    <div class="dome" tabindex="0" aria-label="Sterrenkaart van de hemel boven Vlaanderen"><canvas></canvas></div>
+    <div class="ctl"><label>Datum <input type="date" class="date"></label><label>Uur <input type="range" class="hour" min="17" max="31" step="0.0833" value="22"></label><b class="hv">22:00</b></div>
+    <div class="pills" role="group" aria-label="Algol op haar zwakst">
+      <button type="button" data-t="2026-12-25T22:30">Algol op haar zwakst: 25 dec, 22.30 uur</button>
+      <button type="button" data-t="2026-12-28T19:20">28 dec, 19.20 uur</button>
+    </div>
+    <div class="panel" aria-live="polite"><span class="hint">Tik op een omcirkelde ster voor uitleg.</span></div>
+  </div>
 </section>
 
-<div class="col">
-<p>Vivamus sagittis lacus vel augue laoreet rutrum faucibus dolor auctor. Donec id elit non mi porta gravida at eget metus. Cum sociis natoque penatibus et magnis dis parturient montes.</p>
-<p>Duis mollis, est non commodo luctus, nisi erat porttitor ligula, eget lacinia odio sem nec elit. Maecenas sed diam eget risus varius blandit sit amet non magna.</p>
-<p class="small" style="margin:40px 0">Bron: ESA/Gaia/DPAC, Gaia DR4 (veranderlijke bronnen; aantallen per sterrenbeeld uit de tabel vari_unsupervised); heldere sterren en sterrenbeeldlijnen: d3-celestial (Olaf Frohn, BSD-licentie). Hemel berekend voor Lier (51,1° N, 4,6° O). De stippen zijn een steekproef: in werkelijkheid zijn het er veel meer.</p>
-</div>
+<section class="col story">
+  <p class="r">De bekendste knipperster aan onze hemel is Algol, in het sterrenbeeld Perseus. In de herfst en de winter staat ze ’s avonds hoog. ‘Algol is een meervoudig stersysteem waarin een zwakkere ster om de 2,9 dagen gedeeltelijk voor een helderdere schuift, gezien vanaf de aarde’, legt Kolenberg uit. ‘Het licht dat we ontvangen, zakt dan in enkele uren tot ongeveer een derde van de normale waarde, om daarna weer toe te nemen.’</p>
+  <p class="r">Je kan dat zelf zien. Volgens Kolenberg is Algol op 25 december rond 22.30 uur en op 28 december rond 19.20 uur op haar zwakst. ‘Begin enkele uren vroeger te kijken en vergelijk haar geregeld met de ster Almach in Andromeda, die normaal ongeveer even helder is.’ Met de knoppen op de kaart hierboven zie je hoe dat eruitziet.</p>
+  <p class="r">Opvallend: in Gaia’s lijsten van veranderlijke sterren staat Algol niet. Ook Betelgeuze, de rode schouder van Orion, ontbreekt. Ze zijn waarschijnlijk te fel voor de gevoelige camera’s van de telescoop. Delta Cephei, de ster waaraan een hele familie knippersterren haar naam dankt, staat er wel in. Gaia mat precies het ritme dat sterrenkundigen al lang kenden: één keer om de 5,37 dagen.</p>
+
+  <h2 class="r">Waarom sterren knipperen</h2>
+  <p class="r">Waarom veranderen zoveel sterren van helderheid? ‘Sommige pulseren: ze zetten uit en krimpen weer, waarbij ook hun temperatuur verandert’, zegt Kolenberg. ‘Andere hebben grote donkere vlekken, die door de rotatie van de ster afwisselend in en uit beeld komen.’ Ook onze zon heeft vlekken, maar die zijn zo klein dat haar helderheid er nauwelijks door verandert. Nog andere sterren kennen plotse uitbarstingen. En soms verandert de ster zelf nauwelijks, maar schuift er een begeleider voor haar langs, zoals bij Algol.</p>
+</section>
+
+<style>
+.fam{max-width:820px;margin:6px auto 30px;padding:0 12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.fam div{background:#fff;border-radius:16px;padding:14px 14px 12px;border-top:5px solid var(--c)}
+.fam svg{display:block;width:100%;height:46px;margin:2px 0 8px;overflow:visible}
+.fam b{display:block;font:600 1.08rem/1.15 Oswald,sans-serif}
+.fam span{display:block;font-size:.86rem;line-height:1.45;color:var(--muted);margin-top:4px}
+.fam em{font-style:normal;color:var(--ink);font-weight:700}
+@media (max-width:760px){.fam{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="fam r" id="fam" aria-label="Vier families van veranderlijke sterren"></div>
+
+<section class="col story" style="padding-top:12px">
+  <p class="r">Maar de overgrote meerderheid zie je nooit: ze zijn veel te zwak voor het blote oog. Zet daarom even de bril van Gaia op.</p>
+</section>
+
+<section class="win r" id="w2" aria-labelledby="w2t">
+  <div class="frame">
+    <h3 id="w2t">Zet de Gaia-bril op</h3>
+    <p class="sub">Dezelfde hemel, met de veranderlijke bronnen die Gaia vond. De gloed is de Melkweg, waar ze het dichtst opeen zitten. Elke stip knippert in het ritme van haar soort, sterk versneld. Tik op een sterrenbeeld voor het aantal.</p>
+    <div class="pills" role="group" aria-label="Gaia-bril"><button type="button" data-b="0" aria-pressed="false">Zonder bril</button><button type="button" data-b="1" aria-pressed="true">Met Gaia-bril</button></div>
+    <div class="dome" tabindex="0" aria-label="Sterrenkaart met de veranderlijke bronnen uit Gaia"><canvas></canvas></div>
+    <div class="ctl"><label>Datum <input type="date" class="date"></label><label>Uur <input type="range" class="hour" min="17" max="31" step="0.0833" value="22"></label><b class="hv">22:00</b></div>
+    <div class="leg"><span><i style="background:#ffc94d"></i>kloppers</span><span><i style="background:#7fb0ff"></i>verduisteraars</span><span><i style="background:#ff8cc8"></i>flakkeraars</span><span><i style="background:#86f08a"></i>buitenbeentjes</span></div>
+    <div class="panel" aria-live="polite"><span class="hint">Tik op een sterrenbeeld. In Cassiopeia, de W die je elke heldere nacht ziet, zag Gaia er al ruim twee miljoen.</span></div>
+  </div>
+  <p class="cap">De stippen zijn een steekproef van 27.371 bronnen; in werkelijkheid zijn het er veel meer. Aantallen per sterrenbeeld uit de lijst van 101,8 miljoen bronnen die een neuraal netwerk ordende.</p>
+</section>
+
+<section class="col story">
+  <h2 class="r">Geordend door een computer</h2>
+  <p class="r">Zoveel sterren bekijk je niet één voor één. Daarom liet het Gaia-team er een neuraal netwerk op los: een computerprogramma dat zelf patronen leert herkennen. Het ordende 101,8 miljoen veranderlijke bronnen, zonder dat iemand het vertelde waarnaar het moest zoeken. ‘Een klassieke classificatie kan alleen de categorieën toekennen die ze aangeleerd kreeg. Hier komen de groepen uit de data zelf’, zegt Pablo Huijse (KU Leuven), een van de onderzoekers achter dat netwerk.</p>
+  <p class="r">Het netwerk vat volgens Huijse alles wat Gaia over een bron mat samen in een korte reeks getallen: hoe haar helderheid verandert, maar ook hoe haar licht over de kleuren is verdeeld. ‘Bronnen met gelijkaardige gegevens krijgen gelijkaardige samenvattingen en komen dicht bij elkaar terecht. Zo ontstaan groepen’, zegt hij. ‘Wat elke groep is, vertelt het netwerk ons niet. Dat blijft het werk van sterrenkundigen.’</p>
+  <p class="r">Veel groepen bleken bekende soorten veranderlijke sterren. Maar het netwerk zag meer. Neem de gamma Doradus-sterren: sterren die iets zwaarder zijn dan de zon en traag trillen, in een ritme van ongeveer een dag. Gaia’s klassieke indeling gooide ze grotendeels op één hoop met sterren die door vlekken van helderheid veranderen. ‘Op onze kaart vormen ze een eigen groep, en konden we tienduizenden kandidaten aanwijzen’, zegt Huijse. Er zijn ook groepen die met geen enkele bekende catalogus overeenkomen. Wat dat zijn, moet nog blijken.</p>
+  <p class="r">Elke plek op die kaart heeft wel een onzekerheid. ‘Een ster midden in een dichte groep staat er met vertrouwen, een ster tussen groepen veel minder’, zegt Huijse. Bovendien komt een deel van de schijnbare veranderlijkheid door de manier waarop Gaia de hemel scant. Zulke bronnen markeert het team. Een plek in een groep maakt een ster dus een goede kandidaat, geen zekerheid.</p>
+
+  <h2 class="r">Meetlatten en fossielen</h2>
+  <p class="r">Waarom willen sterrenkundigen dat allemaal weten? Sommige veranderlijke sterren zijn kosmische meetlatten. Bij cepheïden en RR Lyrae-sterren verraadt het ritme waarin ze kloppen hoeveel licht ze werkelijk uitstralen. ‘Door dat te vergelijken met hoe helder we ze zien, en rekening te houden met interstellair stof, bepalen we hun afstand’, zegt Kolenberg.</p>
+  <p class="r">Ze vertellen ook iets over leeftijd. Cepheïden zijn relatief jonge sterren, RR Lyrae-sterren zijn doorgaans meer dan tien miljard jaar oud. Kolenberg noemt die laatste ‘als het ware fossielen: uit hun posities, bewegingen en samenstelling kunnen we een stuk van de ontstaansgeschiedenis van de Melkweg reconstrueren.’</p>
+  <p class="r">‘Bovendien verklappen de trillingen van sterren hoe ze er vanbinnen uitzien, welke massa ze hebben en in welke levensfase ze zitten’, zegt Kolenberg. Sterrenkundigen noemen dat asteroseismologie: het lijkt op de manier waarop seismologen met aardbevingsgolven het binnenste van de aarde bestuderen.</p>
+
+  <h2 class="r">Zelf gaan zoeken</h2>
+  <p class="r">Nieuw is vooral dat iedereen nu de losse metingen krijgt. In de vorige Gaia-dataset waren die er voor bijna twaalf miljoen bronnen, nu voor alle 2,8 miljard. ‘We kunnen dus ook zelf gaan zoeken bij sterren die nog niet als veranderlijk bekendstaan, naar subtiele veranderingen, zeldzame fenomenen en misschien zelfs nieuwe vormen van veranderlijkheid’, zegt Kolenberg.</p>
+  <p class="r">Zelf bestudeert ze onder meer RR Lyrae-sterren waarvan de pulsatie zelf langzaam sterker en zwakker wordt. Dat Blazhko-effect is al meer dan een eeuw bekend, maar nog altijd niet volledig verklaard. Met Gaia kan ze ernaar speuren in enorme aantallen sterren. ‘Wel kijkt Gaia niet onafgebroken: een ster werd doorgaans enkele tientallen keren gemeten, op onregelmatige tijdstippen, en daar moeten we in onze analyses rekening mee houden.’</p>
+  <p class="r">De gegevens zijn voor iedereen vrij te gebruiken. Huijse hoopt dat sterrenkundigen vooral de ongewone groepen en de eenzame bronnen gaan uitpluizen, want daar kunnen nieuwe soorten objecten schuilen.</p>
+</section>
+
+<style>
+.more{max-width:820px;margin:40px auto 0;padding:0 12px}
+.more h2{margin:0 0 14px;font-size:1.35rem}
+.more .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.more a{display:block;background:#fff;border-radius:16px;padding:14px 16px;text-decoration:none;color:var(--ink);border-top:4px solid var(--lav);min-height:44px}
+.more a:hover,.more a:focus-visible{border-top-color:var(--deep);outline:none;box-shadow:0 8px 24px -14px rgba(43,35,33,.4)}
+.more b{display:block;font:600 1.02rem/1.25 Oswald,sans-serif;margin-bottom:4px}
+.more span{display:block;font-size:.86rem;line-height:1.45;color:var(--muted)}
+.more em{font-style:normal;color:var(--deep);font-weight:700;font-size:.8rem}
+</style>
+<section class="more r" aria-labelledby="moreT">
+  <h2 id="moreT">Meer zien en horen</h2>
+  <div class="g">
+    <a href="https://www.youtube.com/watch?v=2bx0wAY_dbA" target="_blank" rel="noopener"><em>Video</em><b>Het neurale netwerk achter de kaart</b><span>Het Gaia-team legt uit hoe de computer honderd miljoen veranderlijke bronnen ordende.</span></a>
+    <a href="https://www.youtube.com/watch?v=ugsbpp9quBs" target="_blank" rel="noopener"><em>Geluid</em><b>Luister naar Gaia’s knippersterren</b><span>Een van de klankvertalingen die het Gaia-team maakte van veranderlijke sterren.</span></a>
+    <a href="https://www.cosmos.esa.int/web/gaia/dr4-variable-stars" target="_blank" rel="noopener"><em>Verhalen</em><b>Veranderlijke sterren in Gaia DR4</b><span>De officiële verhalen van ESA, met video’s, beelden en nog meer geluiden.</span></a>
+    <a href="https://gaia-motions.sedn.ai/" target="_blank" rel="noopener"><em>Zelf doen</em><b>Speel met de Gaia-sterren</b><span>Een app van het Gaia-verwerkingscentrum in Genève: zet veranderlijke sterren zelf aan de hemel en vergelijk hun kleur en helderheid.</span></a>
+    <a href="https://www.astrosounds.be/en/" target="_blank" rel="noopener"><em>Geluid</em><b>Astrosounds</b><span>Katrien Kolenberg zet het trillen van sterren om in geluid. Leer sterren herkennen op het gehoor.</span></a>
+  </div>
+</section>
+<style>
+.method{max-width:820px;margin:40px auto 24px;padding:0 12px}
+.method .box{background:var(--pale);border-radius:20px;padding:22px clamp(16px,3vw,30px) 8px}
+.method h2{margin:0 0 12px;font-size:1.35rem}
+.method .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 28px}
+.method h3{font-size:.95rem;margin:0 0 4px}
+.method p{font-size:.88rem;line-height:1.6;margin:0 0 16px;color:var(--brown)}
+</style>
+<section class="method r">
+  <div class="box">
+    <h2>Zo maakten we de kaarten</h2>
+    <div class="cols">
+      <div><h3>De hemel</h3><p>De ruim 1.600 helderste sterren en de lijnen van de sterrenbeelden komen uit de open sterrenkaart d3-celestial (Olaf Frohn). De stand van de hemel is berekend voor Lier. Algols helderheid op de kaart is schematisch, op basis van de tijden die Katrien Kolenberg gaf en een periode van 2,867 dagen.</p></div>
+      <div><h3>De Gaia-bril</h3><p>Gegevens: ESA/Gaia/DPAC, Gaia Data Release 4. De gloed telt 101.836.005 bronnen uit de tabel van het neurale netwerk. De stippen zijn een willekeurige steekproef uit Gaia’s catalogi per soort, met een vereenvoudigd knipperritme. Het cijfer van 281 miljoen veranderlijke bronnen (en nog eens 111 miljoen mogelijk veranderlijke) komt uit het officiële overzichtsartikel van Gaia DR4.</p></div>    </div>
+  </div>
+</section>
+</main>
+
 <script>
+{
+document.documentElement.classList.add('js');
+const $=s=>document.querySelector(s),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---------- tekst die opkomt en wegdoezelt ---------- */
+const R=[...document.querySelectorAll('.r')];
+const scrolls=()=>document.documentElement.scrollHeight>innerHeight+40;let scMode=null;
+function onScroll(){const vh=innerHeight,h=document.documentElement.scrollHeight-vh,bar=$('#bar'),tf=$('#topfade');if(bar)bar.style.width=(h>0?scrollY/h*100:0)+'%';
+ if(tf)tf.classList.toggle('on',scrollY>60);
+ const sc=scrolls();
+ if(sc!==scMode){scMode=sc;if(!sc)for(const el of R){el.classList.remove('past');revealIO.unobserve(el);revealIO.observe(el)}}
+ if(!sc)return;
+ for(const el of R){const b=el.getBoundingClientRect();
+  if(b.top<vh*.9&&b.bottom>vh*.16)el.classList.add('in'),el.classList.remove('past');
+  else if(b.bottom<=vh*.16)el.classList.add('past','in');
+  else el.classList.remove('in','past')}}
+let tick=false;addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(()=>{tick=false;onScroll()})}},{passive:true});addEventListener('resize',onScroll);
+const revealIO=new IntersectionObserver(es=>{if(scrolls())return;for(const e of es)if(e.isIntersecting)e.target.classList.add('in')},{threshold:.15});R.forEach(el=>revealIO.observe(el));
+onScroll();
+/* ---------- hoogte doorgeven aan de pagina die de iframe toont ---------- */
+if(window.parent!==window){let lastH=0;const postH=()=>{const h=Math.ceil(document.body.getBoundingClientRect().height);if(Math.abs(h-lastH)>2){lastH=h;window.parent.postMessage({gaiaHeight:h},'*')}};new ResizeObserver(postH).observe(document.body);addEventListener('load',postH);postH()}
+/* ---------- vier families ---------- */
+const FAMS=[['klop','#ffc94d','Kloppers','Zwellen op en krimpen weer.','o.a. <em>4,4 miljoen</em> rode reuzen'],['ver','#7fb0ff','Verduisteraars','Een begeleider schuift ervoor.','o.a. <em>2,4 miljoen</em> dubbelsterren'],['flak','#ff8cc8','Flakkeraars','Vlekken, uitbarstingen, jonge sterren.','o.a. <em>18,2 miljoen</em> sterren met vlekken'],['buiten','#86f08a','Buitenbeentjes','Verre sterrenstelsels, lenseffecten.','o.a. <em>2 miljoen</em> verre sterrenstelsels']];
+const ink={klop:'#c99400',ver:'#3d6fd6',flak:'#d1448c',buiten:'#2f9e46'};
+function shape(f,ph){if(f==='ver')return Math.abs(((ph+.5)%1)-.5)<.06?0:1;if(f==='klop')return ph<.15?ph/.15:1-(ph-.15)/.85;if(f==='flak')return .5+.5*Math.sin(6.2832*ph)*Math.sin(17*ph+1);return .5+.5*Math.sin(6.2832*ph)}
+if($('#fam')){$('#fam').innerHTML=FAMS.map(([k,c,n,d,cnt])=>`<div style="--c:${c}"><svg viewBox="0 0 200 46" preserveAspectRatio="none" aria-hidden="true"><path d="${Array.from({length:101},(_,i)=>(i?'L':'M')+(i*2)+','+(40-shape(k,(i/50)%1)*34).toFixed(1)).join('')}" fill="none" stroke="${ink[k]}" stroke-width="2.2" vector-effect="non-scaling-stroke"/><circle r="4.5" fill="${ink[k]}" data-k="${k}"/></svg><b>${n}</b><span>${d}</span><span>${cnt}</span></div>`).join('');
+{const dots=[...document.querySelectorAll('#fam circle')];const go=t=>{for(const d of dots){const ph=(t/1000/3)%2,p=ph%1;d.setAttribute('cx',ph*100);d.setAttribute('cy',40-shape(d.dataset.k,p)*34)}if(!RM)requestAnimationFrame(go)};requestAnimationFrame(go)}}
+/* ---------- hemelkoepels ---------- */
 const LAT=51.13*Math.PI/180,LON=4.57;
 const CON={And:'Andromeda',Ant:'Luchtpomp',Aps:'Paradijsvogel',Aqr:'Waterman',Aql:'Arend',Ara:'Altaar',Ari:'Ram',Aur:'Voerman',Boo:'Ossenhoeder',Cae:'Graveerstift',Cam:'Giraffe',Cnc:'Kreeft',CVn:'Jachthonden',CMa:'Grote Hond',CMi:'Kleine Hond',Cap:'Steenbok',Car:'Kiel',Cas:'Cassiopeia',Cen:'Centaur',Cep:'Cepheus',Cet:'Walvis',Cha:'Kameleon',Cir:'Passer',Col:'Duif',Com:'Hoofdhaar',CrA:'Zuiderkroon',CrB:'Noorderkroon',Crv:'Raaf',Crt:'Beker',Cru:'Zuiderkruis',Cyg:'Zwaan',Del:'Dolfijn',Dor:'Goudvis',Dra:'Draak',Equ:'Veulen',Eri:'Eridanus',For:'Oven',Gem:'Tweelingen',Gru:'Kraanvogel',Her:'Hercules',Hor:'Slingeruurwerk',Hya:'Waterslang',Hyi:'Kleine Waterslang',Ind:'Indiaan',Lac:'Hagedis',Leo:'Leeuw',LMi:'Kleine Leeuw',Lep:'Haas',Lib:'Weegschaal',Lup:'Wolf',Lyn:'Lynx',Lyr:'Lier',Men:'Tafelberg',Mic:'Microscoop',Mon:'Eenhoorn',Mus:'Vlieg',Nor:'Winkelhaak',Oct:'Octant',Oph:'Slangendrager',Ori:'Orion',Pav:'Pauw',Peg:'Pegasus',Per:'Perseus',Phe:'Phoenix',Pic:'Schilder',Psc:'Vissen',PsA:'Zuidervis',Pup:'Achtersteven',Pyx:'Kompas',Ret:'Net',Sge:'Pijl',Sgr:'Schutter',Sco:'Schorpioen',Scl:'Beeldhouwer',Sct:'Schild',Ser:'Slang',Sex:'Sextant',Tau:'Stier',Tel:'Telescoop',Tri:'Driehoek',TrA:'Zuiderdriehoek',Tuc:'Toekan',UMa:'Grote Beer',UMi:'Kleine Beer',Vel:'Zeilen',Vir:'Maagd',Vol:'Vliegende Vis',Vul:'Vosje'};
-const FAM={cep:'klop',rr:'klop',lpv:'klop',eb:'ver',tr:'ver',rot:'flak',yso:'flak',sts:'flak',agn:'buiten',ml:'buiten'};
-const FC={klop:'#ffc94d',ver:'#7fb0ff',flak:'#ff8cc8',buiten:'#86f08a'};
-const BRIGHTCON={Algol:'Per',Mira:'Cet',Betelgeuze:'Ori','Delta Cephei':'Cep','RR Lyrae':'Lyr'};
-const nl=n=>n.toLocaleString('nl-BE');
-let SKY,EX,CNT,PTS=[];
+const FAM={cep:'klop',rr:'klop',lpv:'klop',eb:'ver',tr:'ver',rot:'flak',yso:'flak',sts:'flak',agn:'buiten',ml:'buiten'},FC={klop:'#ffc94d',ver:'#7fb0ff',flak:'#ff8cc8',buiten:'#86f08a'},FORD={klop:0,ver:1,flak:2,buiten:3};
+const BCON={Algol:'Per',Mira:'Cet',Betelgeuze:'Ori','Delta Cephei':'Cep','RR Lyrae':'Lyr'};
+const ALGOL=[47.042,40.956],ALMACH=[30.975,42.33],A_T0=Date.UTC(2026,11,28,18,20),A_P=2.867328*864e5,A_S=.067*864e5;
+const algolMag=d=>{let dt=((d.getTime()-A_T0)%A_P+A_P)%A_P;if(dt>A_P/2)dt-=A_P;return 2.1+1.3*Math.exp(-.5*(dt/A_S)**2)};
+const nl=n=>n.toLocaleString('nl-BE'),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let SKY,EX,CNT,PTS=[];const T={d:null,listeners:[]};
+function setTime(d,src){T.d=d;T.listeners.forEach(f=>f(src))}
+{const n=new Date();setTime(new Date(n.getFullYear(),n.getMonth(),n.getDate(),22,0))}
 const jd=d=>d.getTime()/864e5+2440587.5;
-function lst(d){const g=280.46061837+360.98564736629*(jd(d)-2451545);return((g+LON)%360+360)%360}
+const lst=d=>{const g=280.46061837+360.98564736629*(jd(d)-2451545);return((g+LON)%360+360)%360};
 function altaz(ra,dec,L){const H=(L-ra)*Math.PI/180,d=dec*Math.PI/180,alt=Math.asin(Math.sin(d)*Math.sin(LAT)+Math.cos(d)*Math.cos(LAT)*Math.cos(H)),az=Math.atan2(-Math.sin(H)*Math.cos(d),Math.cos(LAT)*Math.sin(d)-Math.sin(LAT)*Math.cos(d)*Math.cos(H));return[alt,az]}
-function shape(f,ph){if(f==='ver')return Math.abs(((ph+.5)%1)-.5)<.06?0:1;if(f==='klop')return ph<.15?ph/.15:1-(ph-.15)/.85;if(f==='flak')return .5+.5*Math.sin(6.28*ph)*Math.sin(17*ph+1);return .5+.5*Math.sin(6.28*ph)}
+const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 function Dome(sec,gaia){
- const cv=sec.querySelector('canvas'),ctx=cv.getContext('2d'),wrap=sec.querySelector('.wrap'),cardEl=sec.querySelector('.card'),dateEl=sec.querySelector('.date'),hourEl=sec.querySelector('.hour'),glowC=document.createElement('canvas');
- let W=0,R=0,cx=0,cy=0,dpr=1,proj=null,sel=null,L=0,visible=true;
- const t0=new Date();dateEl.value=t0.getFullYear()+'-'+String(t0.getMonth()+1).padStart(2,'0')+'-'+String(t0.getDate()).padStart(2,'0');
- const when=()=>{const[y,m,d]=dateEl.value.split('-').map(Number),h=+hourEl.value;return new Date(y,m-1,d,Math.floor(h),Math.round((h%1)*60))};
+ const cv=sec.querySelector('canvas'),ctx=cv.getContext('2d'),dome=sec.querySelector('.dome'),panel=sec.querySelector('.panel'),dateEl=sec.querySelector('.date'),hourEl=sec.querySelector('.hour'),hv=sec.querySelector('.hv'),glowC=document.createElement('canvas');
+ let W=0,R=0,cx=0,cy=0,dpr=1,P=null,sel=null,L=0,vis=false,bril=gaia?0:0,target=gaia?1:0,seen=false,last=0;
  const xy=(ra,dec)=>{const[a,z]=altaz(ra,dec,L);if(a<0)return null;const r=R*Math.tan((Math.PI/2-a)/2);return[cx-r*Math.sin(z),cy-r*Math.cos(z)]};
- function size(){dpr=Math.min(2,devicePixelRatio||1);W=wrap.clientWidth;cv.width=glowC.width=W*dpr;cv.height=glowC.height=W*dpr;R=W/2-24;cx=cy=W/2;recompute()}
- function recompute(){L=lst(when());
-  proj={stars:SKY.stars.map(s=>{const p=xy(s[0],s[1]);return p&&[p[0],p[1],s[2],s[3]]}).filter(Boolean),
+ function syncCtl(){const d=T.d;let h=d.getHours()+d.getMinutes()/60;const base=new Date(d);if(h<12){h+=24;base.setDate(base.getDate()-1)}dateEl.value=ymd(base);hourEl.value=h;hv.textContent=pad(d.getHours())+':'+pad(d.getMinutes())}
+ function fromCtl(){const[y,m,dd]=dateEl.value.split('-').map(Number);if(!y)return;const h=+hourEl.value,d=new Date(y,m-1,dd,0,0);d.setMinutes(Math.round(h*60));setTime(d,sec)}
+ dateEl.addEventListener('input',fromCtl);hourEl.addEventListener('input',fromCtl);
+ function size(){dpr=Math.min(2,devicePixelRatio||1);W=dome.clientWidth;cv.width=glowC.width=W*dpr;cv.height=glowC.height=W*dpr;R=W/2-26;cx=cy=W/2;compute()}
+ function compute(){if(!SKY||!W)return;L=lst(T.d);
+  P={stars:SKY.stars.filter(s=>Math.abs(s[0]-ALGOL[0])+Math.abs(s[1]-ALGOL[1])>.2).map(s=>{const p=xy(s[0],s[1]);return p&&[p[0],p[1],s[2],s[3]]}).filter(Boolean),
    lines:Object.values(SKY.lines).flat().map(seg=>seg.map(([a,b])=>xy(a,b))),
-   allcon:Object.entries(SKY.cen).map(([k,v])=>{const p=xy(v[0],v[1]);return p&&[CON[k]||k,p[0],p[1],k,v[2]]}).filter(Boolean),
-   bright:EX.bright.map(b=>({b,p:xy(b.ra,b.dec)})),
-   pts:gaia?PTS.map(s=>{const p=xy(s.ra,s.dec);return p&&{s,x:p[0],y:p[1]}}).filter(Boolean):[]};
+   con:Object.entries(SKY.cen).map(([k,v])=>{const p=xy(v[0],v[1]);return p&&[CON[k]||k,p[0],p[1],k,v[2]]}).filter(Boolean),
+   bright:EX.bright.map(b=>({b,p:xy(b.ra,b.dec)})),algol:xy(...ALGOL),almach:xy(...ALMACH),amag:algolMag(T.d),
+   pts:gaia?PTS.filter((s,i)=>W>=520||i%2===0).map(s=>{const p=xy(s.ra,s.dec);return p&&{s,x:p[0],y:p[1]}}).filter(Boolean):[]};
   if(gaia){const g=glowC.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,W);g.globalCompositeOperation='lighter';
-   for(const[ra,dec,ld]of EX.glow){if(ld<2.3)continue;const p=xy(ra,dec);if(!p)continue;const a=Math.min(.28,(ld-2.3)/2.7*.28),rr=R*.05,gr=g.createRadialGradient(p[0],p[1],0,p[0],p[1],rr);gr.addColorStop(0,`rgba(169,150,242,${a})`);gr.addColorStop(1,'rgba(169,150,242,0)');g.fillStyle=gr;g.fillRect(p[0]-rr,p[1]-rr,2*rr,2*rr)}}
-  const h=+hourEl.value;sec.querySelector('.hv').textContent=String(Math.floor(h)%24).padStart(2,'0')+':'+String(Math.round((h%1)*60)).padStart(2,'0')}
- function draw(now){if(!visible)return;const t=now/1000;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,W);
-  ctx.fillStyle='#101026';ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.fill();
-  if(gaia){ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.clip();ctx.drawImage(glowC,0,0,W,W);ctx.restore()}
-  ctx.strokeStyle=gaia?'rgba(255,255,255,.12)':'rgba(140,160,255,.35)';ctx.lineWidth=1;
-  for(const seg of proj.lines){ctx.beginPath();let pen=false;for(const p of seg){if(!p){pen=false;continue}pen?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);pen=true}ctx.stroke()}
-  for(const[x,y,m,bv]of proj.stars){const r=Math.max(.6,(5.3-m)*.75)*(W/600+.2);ctx.fillStyle=bv>1.2?'#ffd2a8':bv<0.2?'#cfe0ff':'#fff';ctx.globalAlpha=gaia?.35:1;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}ctx.globalAlpha=1;
-  if(gaia){const sz=W<500?1.6:2.2;for(const o of proj.pts){const s=o.s,b=shape(FAM[s.k],(t/s.T+s.off)%1);ctx.globalAlpha=.15+.75*b;ctx.fillStyle=FC[FAM[s.k]];ctx.fillRect(o.x-sz/2,o.y-sz/2,sz,sz)}ctx.globalAlpha=1}
-  ctx.font='12px system-ui';ctx.textAlign='center';
-  if(!gaia)for(const o of proj.bright){if(!o.p)continue;const b=shape(o.b.shape==='dip'?'ver':'klop',(t/(o.b.shape==='dip'?4:6))%1);ctx.strokeStyle='#ffc94d';ctx.globalAlpha=.4+.6*b;ctx.beginPath();ctx.arc(o.p[0],o.p[1],9+3*b,0,7);ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle='#ffe7a6';ctx.fillText(o.b.n,o.p[0],o.p[1]-15)}
-  ctx.fillStyle=gaia?'rgba(220,220,255,.55)':'rgba(180,195,255,.8)';for(const l of proj.allcon)if(l[4]<=2)ctx.fillText(l[0],l[1],l[2]);
-  if(sel){ctx.strokeStyle='#fff';ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(sel.x,sel.y,22,0,7);ctx.stroke();ctx.setLineDash([])}
-  ctx.fillStyle='#333';ctx.font='bold 14px system-ui';[['N',0,-1],['O',-1,0],['Z',0,1],['W',1,0]].forEach(([l,a,b])=>ctx.fillText(l,cx+a*(R+13),cy+b*(R+13)+5));
+   for(const[ra,dec,ld]of EX.glow){if(ld<2.3)continue;const p=xy(ra,dec);if(!p)continue;const a=Math.min(.3,(ld-2.3)/2.7*.3),rr=R*.055,gr=g.createRadialGradient(p[0],p[1],0,p[0],p[1],rr);gr.addColorStop(0,`rgba(169,150,242,${a})`);gr.addColorStop(1,'rgba(169,150,242,0)');g.fillStyle=gr;g.fillRect(p[0]-rr,p[1]-rr,2*rr,2*rr)}}
+  syncCtl();if(sel&&sel.redo)sel.redo()}
+ T.listeners.push(src=>{compute();if(!gaia)sec.querySelectorAll('.pills button').forEach(b=>b.setAttribute('aria-pressed',+new Date(b.dataset.t)===+T.d))});
+ const sr=m=>Math.max(.55,(5.4-m)*.78)*(W/620+.25);
+ function draw(now){if(!vis)return;const t=now/1000,dt=Math.min(.1,(now-last)/1000||0);last=now;if(gaia&&bril!==target){bril+=Math.sign(target-bril)*dt/(RM?.001:2.2);bril=Math.max(0,Math.min(1,bril))}
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,W);
+  const hg=ctx.createRadialGradient(cx,cy,R*.2,cx,cy,R*1.06);hg.addColorStop(0,'#0c0a22');hg.addColorStop(.86,'#141134');hg.addColorStop(1,'#2b2560');ctx.fillStyle=hg;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.fill();
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.clip();
+  if(gaia&&bril>0){ctx.globalAlpha=bril;ctx.drawImage(glowC,0,0,W,W);ctx.globalAlpha=1}
+  ctx.strokeStyle=`rgba(150,165,255,${.32-.2*bril})`;ctx.lineWidth=1;
+  for(const seg of P.lines){ctx.beginPath();let pen=false;for(const p of seg){if(!p){pen=false;continue}pen?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);pen=true}ctx.stroke()}
+  for(const[x,y,m,bv]of P.stars){ctx.globalAlpha=(1-.62*bril)*(m<4?1:.85);ctx.fillStyle=bv>1.2?'#ffd2a8':bv<.2?'#d6e4ff':'#fff';ctx.beginPath();ctx.arc(x,y,sr(m),0,7);ctx.fill()}
+  if(P.algol){const r=sr(P.amag);ctx.globalAlpha=1-.62*bril;ctx.fillStyle='#e8efff';ctx.beginPath();ctx.arc(P.algol[0],P.algol[1],r,0,7);ctx.fill()}
+  ctx.globalAlpha=1;
+  if(gaia&&bril>0){const sz=W<520?1.7:2.2;for(const o of P.pts){const s=o.s,f=FAM[s.k],on=Math.max(0,Math.min(1,bril*1.6-FORD[f]*.18));if(!on)continue;const b=RM?.7:shape(f,(t/s.T+s.off)%1);ctx.globalAlpha=on*(.14+.8*b);ctx.fillStyle=FC[f];ctx.fillRect(o.x-sz/2,o.y-sz/2,sz,sz)}ctx.globalAlpha=1}
+  ctx.restore();
+  const small=W<460;ctx.font=(small?'500 10px':'500 12px')+' Figtree,system-ui,sans-serif';ctx.textAlign='center';
+  if(!gaia){for(const o of P.bright){if(!o.p)continue;const isA=o.b.n==='Algol',b=isA?1:(RM?1:shape('klop',(t/7+o.b.ra)%1));ctx.strokeStyle='#ffc94d';ctx.lineWidth=1.4;ctx.globalAlpha=.35+.65*b;ctx.beginPath();ctx.arc(o.p[0],o.p[1],10+2.5*b,0,7);ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle='#ffe7a6';ctx.fillText(o.b.n,o.p[0],o.p[1]-16)}
+   if(P.almach){ctx.fillStyle='rgba(214,228,255,.7)';ctx.fillText('Almach',P.almach[0],P.almach[1]+18)}}
+  ctx.fillStyle=`rgba(190,200,255,${.75-.3*bril})`;for(const l of P.con)if(l[4]<=(small?1:2))ctx.fillText(l[0],l[1],l[2]);
+  if(sel&&sel.x!=null){ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.setLineDash([3,4]);ctx.beginPath();ctx.arc(sel.x,sel.y,24,0,7);ctx.stroke();ctx.setLineDash([])}
+  ctx.fillStyle='#cfc6ee';ctx.font='600 13px Oswald,sans-serif';[['N',0,-1],['O',-1,0],['Z',0,1],['W',1,0]].forEach(([l,a,b])=>ctx.fillText(l,cx+a*(R+14),cy+b*(R+14)+5));
   requestAnimationFrame(draw)}
- const card=h=>{cardEl.innerHTML=h;cardEl.style.display=h?'block':'none'};
- cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-  if(!gaia){let best=null,bd=900;for(const o of proj.bright){if(!o.p)continue;const d=(o.p[0]-x)**2+(o.p[1]-y)**2;if(d<bd){bd=d;best=o}}
-   if(best){sel={x:best.p[0],y:best.p[1]};card(`<h3>${best.b.n}</h3><p class="small">${best.b.k}</p><p>${best.b.txt}</p><p class="small">${best.b.gaia?'Staat in Gaia DR4 (nummer '+best.b.gid+').':'Staat niet in de lijsten van Gaia DR4.'}</p>`)}return}
-  let best=null,bd=1e9;for(const l of proj.allcon){const d=(l[1]-x)**2+(l[2]-y)**2;if(d<bd){bd=d;best=l}}
-  if(best){sel={x:best[1],y:best[2]};const b=EX.bright.filter(o=>BRIGHTCON[o.n]===best[3]);
-   card(`<h3>${best[0]}</h3><p>In dit sterrenbeeld zag Gaia <b>${nl(CNT[best[3]]||0)}</b> bronnen die van helderheid veranderen${b.length?`. Met het blote oog of een verrekijker zie je er hier één knipperen: ${b.map(o=>o.n).join(', ')}`:''}.</p><p class="small">Geteld in de lijst van 101,8 miljoen veranderlijke bronnen die een neuraal netwerk ordende. Het werkelijke aantal ligt hoger.</p>`)}});
- dateEl.oninput=hourEl.oninput=()=>{recompute();sel=null;card('')};
- size();new ResizeObserver(size).observe(wrap);
- new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!visible){visible=true;requestAnimationFrame(draw)}visible=v}).observe(wrap);
- requestAnimationFrame(draw)}
-Promise.all(['sky.json','extra.json','con_counts.json','pts.json'].map(u=>fetch(u).then(r=>r.json()))).then(([s,e,c,d])=>{SKY=s;EX=e;CNT=c;
- for(const k in d)for(const[ra,dec,P]of d[k])PTS.push({k,ra,dec,T:Math.min(8,Math.max(.4,.5*Math.pow((P>0?P:20)/.04,.25))),off:Math.random()});
- Dome(document.getElementById('v1'),false);Dome(document.getElementById('v2'),true)});
-</script></body></html>
+ function show(h){panel.innerHTML=h}
+ function pickBright(o){const b=o.b;let extra='';if(b.n==='Algol'){const pct=Math.round(Math.pow(10,-.4*(P.amag-2.1))*100);extra=`<p class="meta">Op het gekozen moment geeft Algol ${pct>=97?'haar normale licht':'zo’n '+pct+' procent van haar normale licht'}.</p>`}
+  sel={x:o.p[0],y:o.p[1],redo:()=>{const n=P.bright.find(q=>q.b.n===b.n);if(n&&n.p)pickBright(n);else{sel=null;show('<span class="hint">Die ster staat op dit uur onder de horizon.</span>')}}};
+  show(`<h4>${esc(b.n)}</h4><div>${esc(b.k)}. ${esc(b.n==='Algol'?'Een zwakkere ster schuift om de 2,9 dagen gedeeltelijk voor een helderdere. Het licht zakt dan in enkele uren tot ongeveer een derde, en neemt daarna weer toe. Vergelijk met Almach, die normaal ongeveer even helder is.':b.txt)}</div>${extra}<p class="meta">${b.gaia?'Staat in de lijsten van Gaia DR4.':'Staat niet in de lijsten van Gaia DR4.'}</p>`)}
+ function pickCon(l){sel={x:l[1],y:l[2]};const n=CNT[l[3]]||0,b=EX.bright.filter(o=>BCON[o.n]===l[3]);
+  show(`<h4>${esc(l[0])}</h4><div>In dit sterrenbeeld zag Gaia <b>${nl(n)}</b> bronnen die van helderheid veranderen.${b.length?' Met het blote oog of een verrekijker zie je er hier één knipperen: '+esc(b.map(o=>o.n).join(', '))+'.':''}</div>`)}
+ cv.addEventListener('click',e=>{if(!P)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  if(!gaia){let best=null,bd=1000;for(const o of P.bright){if(!o.p)continue;const d=(o.p[0]-x)**2+(o.p[1]-y)**2;if(d<bd){bd=d;best=o}}if(best)pickBright(best);return}
+  let best=null,bd=1e9;for(const l of P.con){const d=(l[1]-x)**2+(l[2]-y)**2;if(d<bd){bd=d;best=l}}if(best)pickCon(best)});
+ if(gaia)sec.querySelectorAll('.pills button').forEach(b=>b.onclick=()=>{target=+b.dataset.b;seen=true;sec.querySelectorAll('.pills button').forEach(q=>q.setAttribute('aria-pressed',q===b))});
+ else sec.querySelectorAll('.pills button').forEach(b=>b.onclick=()=>{setTime(new Date(b.dataset.t),sec);const a=P.bright.find(q=>q.b.n==='Algol');if(a&&a.p)pickBright(a)});
+ new ResizeObserver(size).observe(dome);
+ new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(gaia&&v&&!seen){seen=true;bril=0;target=1}if(v&&!vis){vis=true;last=performance.now();requestAnimationFrame(draw)}vis=v},{threshold:.35}).observe(dome);
+ return{size}}
+const NEED=$('#w2')?['sky.json','extra.json','con_counts.json','pts.json']:$('#w1')?['sky.json','extra.json']:[];
+if(NEED.length)Promise.all(NEED.map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.json()}))).then(([s,e,c={},d={}])=>{SKY=s;EX=e;CNT=c;
+ for(const k in d)for(const[ra,dec,P]of d[k])PTS.push({k,ra,dec,T:Math.min(8,Math.max(.45,.5*Math.pow((P>0?P:20)/.04,.25))),off:Math.random()});
+ if($('#w1'))Dome($('#w1'),false).size();if($('#w2'))Dome($('#w2'),true).size()}).catch(err=>{console.error(err);document.querySelectorAll('.panel').forEach(p=>p.textContent='De sterrenkaart kon niet geladen worden. Herlaad de pagina.')});
+}
+</script>
+</body>
+</html>
